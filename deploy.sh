@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update the live MASI app from GitHub. Run on the server:  bash ~/masi/deploy.sh
+# Update the live DCS-SMS app from GitHub. Run on the server:  bash ~/deuscaritas/deploy.sh
 # Never edit files directly on the server: make changes locally, commit, push, then run this.
 set -e
 
@@ -25,7 +25,8 @@ $PHP artisan down --retry=30 || true
 trap '$PHP artisan up' EXIT
 
 echo "==> Pulling latest code"
-git pull --ff-only origin master
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+git pull --ff-only origin "$BRANCH"
 
 echo "==> Installing PHP packages"
 # allow_url_fopen is off on this host; Composer needs it, so switch it on for Composer only.

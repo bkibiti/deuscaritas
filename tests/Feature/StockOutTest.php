@@ -13,6 +13,7 @@ use App\Models\SchoolRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -350,5 +351,63 @@ class StockOutTest extends TestCase
 
         $this->actingAs($this->requester)->get(route('requests.show', $this->request))
             ->assertOk()->assertSee('timeline-earlier')->assertSee('earlier</button>', false);
+    }
+
+    private function issueEverything(): User
+    {
+        $superuser = User::factory()->create();
+        $superuser->assignRole(Role::firstOrCreate(['name' => 'Superuser', 'guard_name' => 'web']));
+
+        $this->assignToStoreman();
+        $this->actingAs($this->storeman)->post(route('requests.issue', $this->request), $this->issueForm())->assertSessionHasNoErrors();
+        $this->assertSame(10.0, $this->balance($this->food, $this->rice));
+
+        return $superuser;
+    }
+
+    public function test_the_clean_up_command_only_reports_unless_it_is_told_to_run(): void
+    {
+        $this->issueEverything();
+
+        $this->artisan('dcs:clean-sms')->assertSuccessful();
+
+        $this->assertSame(1, SchoolRequest::count());
+        $this->assertSame(7, User::count());
+    }
+
+    public function test_the_clean_up_removes_requests_and_other_users_and_puts_the_issued_stock_back(): void
+    {
+        $superuser = $this->issueEverything();
+
+        $this->artisan('dcs:clean-sms --run --reset-numbers')->expectsConfirmation('This cannot be undone. Delete the data above?', 'yes')->assertSuccessful();
+
+        $this->assertSame([$superuser->id], User::pluck('id')->all());
+        $this->assertSame(0, SchoolRequest::count());
+        $this->assertSame(0, DB::table('request_items')->count() + DB::table('request_approvals')->count() + DB::table('request_actions')->count());
+        $this->assertSame(0, StockDocument::count());
+        $this->assertSame(60.0, $this->balance($this->food, $this->rice));
+        $this->assertSame(10.0, $this->balance($this->food, $this->beans));
+        $this->assertSame(0, DB::table('request_sequences')->count());
+    }
+
+    public function test_the_clean_up_can_leave_the_issued_stock_deducted(): void
+    {
+        $superuser = $this->issueEverything();
+
+        $this->artisan('dcs:clean-sms --run --keep-issued-stock')->expectsConfirmation('This cannot be undone. Delete the data above?', 'yes')->assertSuccessful();
+
+        $this->assertSame(0, SchoolRequest::count());
+        $this->assertSame(10.0, $this->balance($this->food, $this->rice));
+        $document = StockDocument::first();
+        $this->assertNull($document->request_id);
+        $this->assertSame($superuser->id, $document->created_by);
+        $this->assertSame($superuser->id, $document->received_by);
+    }
+
+    public function test_the_clean_up_refuses_to_run_when_nobody_is_a_superuser(): void
+    {
+        $this->artisan('dcs:clean-sms --run')->assertFailed();
+
+        $this->assertSame(1, SchoolRequest::count());
     }
 }
