@@ -20,7 +20,9 @@ class RequestAttachmentController extends Controller
         abort_unless($schoolRequest->canBeViewedBy($request->user()), 403);
         abort_unless(Storage::disk('local')->exists($attachment->path), 404);
 
-        return Storage::disk('local')->download($attachment->path, $attachment->original_name);
+        return Storage::disk('local')->download($attachment->path, $attachment->original_name, [
+            'Content-Type' => $attachment->mime_type ?: 'application/octet-stream',
+        ]);
     }
 
     /**

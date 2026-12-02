@@ -202,7 +202,7 @@ class RequestController extends Controller
             'items.*.quantity.required' => 'Enter a quantity for every item.',
             'items.*.quantity.gt' => 'Each quantity must be more than zero.',
             'attachments.*.max' => 'Each attachment must be 5 MB or smaller.',
-            'attachments.*.mimes' => 'Attachments must be PDF, image, Word or Excel files.',
+            'attachments.*.extensions' => 'Attachments must be PDF, image, Word or Excel files.',
         ]);
 
         unset($data['attachments']);
@@ -259,7 +259,7 @@ class RequestController extends Controller
                 'uploaded_by' => $user->id,
                 'kind' => RequestAttachment::KIND_SUPPORTING,
                 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
-                'path' => $file->store('requests/'.$schoolRequest->id, 'local'),
+                'path' => RequestAttachment::storeUpload($file, 'requests/'.$schoolRequest->id),
                 'mime_type' => $file->getClientMimeType(),
                 'size' => $file->getSize(),
             ]);

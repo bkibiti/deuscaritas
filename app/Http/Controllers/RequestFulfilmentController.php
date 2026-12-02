@@ -41,7 +41,7 @@ class RequestFulfilmentController extends Controller
             'evidence.*' => RequestAttachment::FILE_RULE,
         ], [
             'evidence.*.max' => 'Each file must be 5 MB or smaller.',
-            'evidence.*.mimes' => 'Files must be PDF, image, Word or Excel files.',
+            'evidence.*.extensions' => 'Files must be PDF, image, Word or Excel files.',
         ]);
 
         $workflow->complete($schoolRequest, $request->user(), $data['note'] ?? null);
@@ -52,7 +52,7 @@ class RequestFulfilmentController extends Controller
                 'uploaded_by' => $request->user()->id,
                 'kind' => RequestAttachment::KIND_COMPLETION,
                 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
-                'path' => $file->store('requests/'.$schoolRequest->id, 'local'),
+                'path' => RequestAttachment::storeUpload($file, 'requests/'.$schoolRequest->id),
                 'mime_type' => $file->getClientMimeType(),
                 'size' => $file->getSize(),
             ]);
