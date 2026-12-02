@@ -47,6 +47,9 @@ class RequestFulfilmentController extends Controller
         $workflow->complete($schoolRequest, $request->user(), $data['note'] ?? null);
 
         foreach ($request->file('evidence', []) as $file) {
+            // Read the size first: storing the upload moves the temporary file.
+            $size = $file->getSize();
+
             RequestAttachment::create([
                 'request_id' => $schoolRequest->id,
                 'uploaded_by' => $request->user()->id,
@@ -54,7 +57,7 @@ class RequestFulfilmentController extends Controller
                 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
                 'path' => RequestAttachment::storeUpload($file, 'requests/'.$schoolRequest->id),
                 'mime_type' => $file->getClientMimeType(),
-                'size' => $file->getSize(),
+                'size' => $size,
             ]);
         }
 
