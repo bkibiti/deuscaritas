@@ -8,7 +8,7 @@
  *
  * When you change this file, bump CACHE_VERSION (dcs-v2, dcs-v3, ...) so phones pick up the update.
  */
-const CACHE_VERSION = 'dcs-v1';
+const CACHE_VERSION = 'dcs-v2';
 
 const PRECACHE_URLS = [
     '/offline.html',
