@@ -23,19 +23,19 @@
                 @endcan
             </div>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-empty="No units yet.">
                     <thead>
                         <tr>
                             <th>Name</th>
                             <th>Abbreviation</th>
                             <th class="text-end">Items</th>
-                            <th></th>
+                            <th class="no-sort"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($units as $unit)
+                        @foreach ($units as $unit)
                             <tr>
                                 <td>{{ $unit->name }}</td>
                                 <td>{{ $unit->abbreviation }}</td>
@@ -58,9 +58,7 @@
                                     @endcan
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="4" class="text-muted p-3">No units yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

@@ -35,9 +35,9 @@
                 </div>
             </form>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-order='[[0,"asc"]]' data-empty="No items yet.">
                     <thead>
                         <tr>
                             <th>Item</th>
@@ -46,11 +46,11 @@
                             <th>Unit</th>
                             <th class="text-end">Reorder level</th>
                             <th>Status</th>
-                            <th></th>
+                            <th class="no-sort"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($items as $item)
+                        @foreach ($items as $item)
                             <tr>
                                 <td>{{ $item->name }}</td>
                                 <td>{{ $item->code ?: '—' }}</td>
@@ -76,9 +76,7 @@
                                     @endcan
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="7" class="text-muted p-3">No items yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>
@@ -93,6 +91,7 @@
     @include('partials.notification')
     <script>
         document.title = document.title.concat(" | Items");
+
 
         @if ($errors->any())
             $(function () { bootstrap.Modal.getOrCreateInstance(document.getElementById('inv-item-modal')).show(); });

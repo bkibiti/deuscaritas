@@ -46,7 +46,7 @@ class RequestController extends Controller
         }
 
         return view('requests.index', [
-            'requests' => $query->paginate(25)->withQueryString(),
+            'requests' => $query->get(),
             'scope' => $scope,
             'status' => $request->query('status'),
         ]);

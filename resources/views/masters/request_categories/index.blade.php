@@ -23,19 +23,19 @@
                 @endcan
             </div>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-empty="No request categories yet.">
                     <thead>
                         <tr>
                             <th>Name</th>
                             <th>Director approval</th>
                             <th>Status</th>
-                            <th></th>
+                            <th class="no-sort"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($categories as $category)
+                        @foreach ($categories as $category)
                             <tr>
                                 <td>{{ $category->name }}</td>
                                 <td>
@@ -66,9 +66,7 @@
                                     @endcan
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="4" class="text-muted p-3">No request categories yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

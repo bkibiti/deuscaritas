@@ -23,9 +23,9 @@
                 @endcan
             </div>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-empty="No schools yet.">
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -33,11 +33,11 @@
                             <th class="text-end">Staff</th>
                             <th class="text-end">Departments</th>
                             <th>Status</th>
-                            <th></th>
+                            <th class="no-sort"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($schools as $school)
+                        @foreach ($schools as $school)
                             <tr>
                                 <td>{{ $school->name }}</td>
                                 <td>{{ $school->code ?: '—' }}</td>
@@ -63,9 +63,7 @@
                                     @endcan
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="6" class="text-muted p-3">No schools yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

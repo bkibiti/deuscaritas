@@ -23,9 +23,9 @@
                 @endcan
             </div>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-empty="No suppliers yet.">
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -34,11 +34,11 @@
                             <th>Email</th>
                             <th>TIN</th>
                             <th>Status</th>
-                            <th></th>
+                            <th class="no-sort"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($suppliers as $supplier)
+                        @foreach ($suppliers as $supplier)
                             <tr>
                                 <td>{{ $supplier->name }}<div class="small text-body-secondary">{{ $supplier->address }}</div></td>
                                 <td>{{ $supplier->contact_person ?: '—' }}</td>
@@ -64,9 +64,7 @@
                                     @endcan
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="7" class="text-muted p-3">No suppliers yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

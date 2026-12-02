@@ -32,31 +32,28 @@
                 </div>
             </form>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead><tr><th>Number</th><th>Date</th><th>Type</th><th>Store</th><th>Supplier</th><th>Reference</th><th class="text-end">Value (TZS)</th><th>Status</th><th></th></tr></thead>
+                <table class="table table-hover mb-0 js-datatable" data-empty="Nothing recorded yet.">
+                    <thead><tr><th>Number</th><th>Date</th><th>Type</th><th>Store</th><th>Supplier</th><th>Reference</th><th class="text-end">Value (TZS)</th><th>Status</th><th class="no-sort"></th></tr></thead>
                     <tbody>
-                        @forelse ($documents as $document)
+                        @foreach ($documents as $document)
                             <tr>
                                 <td>{{ $document->number }}</td>
-                                <td>{{ $document->document_date->format('d M Y') }}</td>
+                                <td data-order="{{ $document->document_date->format('Y-m-d') }}">{{ $document->document_date->format('d M Y') }}</td>
                                 <td>{{ $document->typeLabel() }}</td>
                                 <td>{{ $document->store->name }}</td>
                                 <td>{{ $document->supplier?->name ?: '—' }}</td>
                                 <td>{{ $document->reference ?: '—' }}</td>
-                                <td class="text-end">{{ number_format($document->totalValue(), 2) }}</td>
+                                <td class="text-end" data-order="{{ $document->totalValue() }}">{{ number_format($document->totalValue(), 2) }}</td>
                                 <td><span class="badge {{ $document->isDraft() ? 'text-bg-warning' : 'text-bg-success' }}">{{ $document->isDraft() ? 'Draft' : 'Confirmed' }}</span></td>
                                 <td class="text-end"><a href="{{ route('inventory.stock-in.show', $document) }}" class="btn btn-info btn-sm">Open</a></td>
                             </tr>
-                        @empty
-                            <tr><td colspan="9" class="text-center text-body-secondary py-4">Nothing recorded yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>
         </div>
-        @if ($documents->hasPages()) <div class="card-footer">{{ $documents->links() }}</div> @endif
     </div>
 </div>
 @endsection

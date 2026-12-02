@@ -38,9 +38,9 @@
                 </form>
             </div>
         @endif
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-empty="{{ $scope === 'inbox' ? 'Nothing is waiting for your action.' : ($scope === 'assigned' ? 'Nothing is assigned to you.' : 'No requests to show.') }}">
                     <thead>
                         <tr>
                             <th>Number</th>
@@ -52,11 +52,11 @@
                             @endif
                             <th>Status</th>
                             <th>Submitted</th>
-                            <th></th>
+                            <th class="no-sort"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($requests as $item)
+                        @foreach ($requests as $item)
                             <tr>
                                 <td style="white-space: nowrap">{{ $item->reference() }}</td>
                                 <td>{{ $item->title }}</td>
@@ -66,23 +66,14 @@
                                     <td>{{ $item->department?->name }}</td>
                                 @endif
                                 <td><span class="badge {{ $item->statusBadgeClass() }}">{{ $item->statusLabel() }}</span></td>
-                                <td style="white-space: nowrap">{{ $item->submitted_at ? displayTime($item->submitted_at, 'j M Y') : '—' }}</td>
+                                <td style="white-space: nowrap" data-order="{{ $item->submitted_at?->format('Y-m-d H:i:s') }}">{{ $item->submitted_at ? displayTime($item->submitted_at, 'j M Y') : '—' }}</td>
                                 <td class="text-end"><a href="{{ route('requests.show', $item) }}" class="btn btn-info btn-sm">Open</a></td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="{{ $scope === 'mine' ? 6 : 8 }}" class="text-muted p-3">
-                                    {{ $scope === 'inbox' ? 'Nothing is waiting for your action.' : ($scope === 'assigned' ? 'Nothing is assigned to you.' : 'No requests to show.') }}
-                                </td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>
         </div>
-        @if ($requests->hasPages())
-            <div class="card-footer">{{ $requests->links() }}</div>
-        @endif
     </div>
 </div>
 @endsection

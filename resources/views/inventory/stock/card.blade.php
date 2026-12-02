@@ -16,9 +16,9 @@
             <h3 class="card-title">{{ $item->name }} · {{ $store->name }}</h3>
             <div class="card-tools"><a href="{{ route('inventory.stock.index', ['store' => $store->id]) }}" class="btn btn-secondary btn-sm">Back to balances</a></div>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-ordering="false" data-empty="No movements yet.">
                     <thead>
                         <tr>
                             <th>Date</th><th>Document</th><th class="text-end">In / (out) {{ $item->unit?->abbreviation }}</th>
@@ -26,7 +26,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($entries as $entry)
+                        @foreach ($entries as $entry)
                             <tr>
                                 <td>{{ $entry->movement_date->format('d M Y') }}</td>
                                 <td>
@@ -46,9 +46,7 @@
                                 <td class="text-end">{{ number_format((float) $entry->value, 2) }}</td>
                                 <td class="text-end">{{ rtrim(rtrim(number_format((float) $entry->balance_after, 3), '0'), '.') }}</td>
                             </tr>
-                        @empty
-                            <tr><td colspan="6" class="text-center text-body-secondary py-4">No movements yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

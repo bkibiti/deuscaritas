@@ -207,6 +207,25 @@
             if (! $.fn.dataTable.isDataTable('#fixed-header')) {
                 $('#fixed-header').DataTable();
             }
+
+            // Any list table marked class="js-datatable" gets search, sorting and paging.
+            // Optional: data-order='[[0,"asc"]]', data-ordering="false", data-empty="message".
+            // Put class="no-sort" on a header cell to stop sorting by it (e.g. the action column).
+            $('table.js-datatable').each(function () {
+                var $table = $(this);
+
+                if ($.fn.dataTable.isDataTable(this)) {
+                    return;
+                }
+
+                $table.DataTable({
+                    pageLength: 25,
+                    order: $table.data('order') || [],
+                    ordering: $table.attr('data-ordering') !== 'false',
+                    columnDefs: [{ targets: 'no-sort', orderable: false, searchable: false }],
+                    language: { emptyTable: $table.data('empty') || 'No records to show.' },
+                });
+            });
         });
     </script>
 

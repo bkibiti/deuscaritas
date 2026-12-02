@@ -25,7 +25,7 @@ class StockInController extends Controller
             ->where('type', '!=', StockDocument::TYPE_ISSUE)
             ->when($request->filled('store'), fn ($query) => $query->where('store_id', $request->integer('store')))
             ->latest('document_date')->latest('id')
-            ->paginate(25)->withQueryString();
+            ->get();
 
         $stores = Store::orderBy('name')->get();
 

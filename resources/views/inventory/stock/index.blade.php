@@ -31,9 +31,9 @@
                 </div>
             </form>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 js-datatable" data-empty="No stock recorded in this store yet.">
                     <thead>
                         <tr>
                             <th>Item</th>
@@ -42,11 +42,11 @@
                             <th>Unit</th>
                             <th class="text-end">Average cost</th>
                             <th class="text-end">Value (TZS)</th>
-                            <th></th>
+                            <th class="no-sort"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($balances as $balance)
+                        @foreach ($balances as $balance)
                             @php($low = (float) $balance->quantity <= (float) $balance->item->reorder_level)
                             <tr>
                                 <td>{{ $balance->item->name }}
@@ -59,18 +59,14 @@
                                 <td class="text-end">{{ number_format((float) $balance->value, 2) }}</td>
                                 <td class="text-end"><a href="{{ route('inventory.stock.card', [$balance->store_id, $balance->item_id]) }}" class="btn btn-info btn-sm">History</a></td>
                             </tr>
-                        @empty
-                            <tr><td colspan="7" class="text-center text-body-secondary py-4">No stock recorded in this store yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
-                    @if ($balances->isNotEmpty())
-                        <tfoot>
-                            <tr><td colspan="5" class="text-end fw-semibold">Total value</td><td class="text-end fw-semibold">{{ number_format($totalValue, 2) }}</td><td></td></tr>
-                        </tfoot>
-                    @endif
                 </table>
             </div>
         </div>
+        @if ($balances->isNotEmpty())
+            <div class="card-footer text-end fw-semibold">Total value: TZS {{ number_format($totalValue, 2) }}</div>
+        @endif
     </div>
 </div>
 @endsection
