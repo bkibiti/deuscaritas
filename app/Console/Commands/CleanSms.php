@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\RequestAttachment;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;

@@ -47,6 +47,7 @@ Route::middleware(['auth', EnsurePasswordIsNotExpired::class])->group(function (
     Route::get('requests/{schoolRequest}', [RequestController::class, 'show'])->name('requests.show');
     Route::get('requests/{schoolRequest}/edit', [RequestController::class, 'edit'])->name('requests.edit');
     Route::put('requests/{schoolRequest}', [RequestController::class, 'update'])->name('requests.update');
+    Route::delete('requests/{schoolRequest}', [RequestController::class, 'destroy'])->name('requests.destroy');
     Route::post('requests/{schoolRequest}/cancel', [RequestController::class, 'cancel'])->name('requests.cancel');
 
     Route::post('requests/{schoolRequest}/approve', [RequestDecisionController::class, 'approve'])->name('requests.approve');

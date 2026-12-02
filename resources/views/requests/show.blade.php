@@ -5,6 +5,7 @@
     $latestRound = $schoolRequest->approvals->max('round');
     $canEdit = $schoolRequest->canBeEditedBy($user);
     $canCancel = $schoolRequest->canBeCancelledBy($user);
+    $canDelete = $schoolRequest->canBeDeletedBy($user);
     $canAssign = $schoolRequest->canBeAssignedBy($user);
     $canComplete = $schoolRequest->canBeCompletedBy($user);
 @endphp
@@ -247,7 +248,7 @@
         </div>
     @endif
 
-    @if ($canEdit || $canCancel)
+    @if ($canEdit || $canCancel || $canDelete)
         <div class="card">
             <div class="card-header"><h3 class="card-title">Your request</h3></div>
             <div class="card-body d-grid gap-2">
@@ -260,6 +261,13 @@
                     <form method="POST" action="{{ route('requests.cancel', $schoolRequest) }}" onsubmit="return confirm('Cancel this request?');">
                         @csrf
                         <button type="submit" class="btn btn-outline-danger w-100">Cancel request</button>
+                    </form>
+                @endif
+                @if ($canDelete)
+                    <form method="POST" action="{{ route('requests.destroy', $schoolRequest) }}" onsubmit="return confirm('Delete this request for good? This cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger w-100">Delete request</button>
                     </form>
                 @endif
             </div>

@@ -131,6 +131,26 @@ class RequestController extends Controller
         return $this->afterSave($request, $schoolRequest, $workflow);
     }
 
+    /**
+     * Delete a request nobody has acted on, with its lines, history and attached files.
+     */
+    public function destroy(Request $request, SchoolRequest $schoolRequest): RedirectResponse
+    {
+        abort_unless($schoolRequest->canBeDeletedBy($request->user()), 403);
+
+        $schoolRequest->load('attachments');
+
+        foreach ($schoolRequest->attachments as $attachment) {
+            $attachment->deleteStoredFile();
+        }
+
+        $schoolRequest->delete();
+
+        session()->flash('alert-success', 'Request deleted.');
+
+        return redirect()->route('requests.index');
+    }
+
     public function cancel(Request $request, SchoolRequest $schoolRequest, RequestWorkflow $workflow): RedirectResponse
     {
         abort_unless($schoolRequest->requester_id === $request->user()->id, 403);

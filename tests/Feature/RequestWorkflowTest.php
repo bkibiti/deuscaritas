@@ -437,6 +437,35 @@ class RequestWorkflowTest extends TestCase
         $this->actingAs($this->schoolHead)->post(route('requests.approve', $request), ['password' => 'password'])->assertForbidden();
     }
 
+    public function test_the_requester_can_delete_a_draft_and_its_files(): void
+    {
+        $this->fakePrivateStorage();
+
+        $request = $this->submitRequest(['action' => 'draft', 'attachments' => [UploadedFile::fake()->create('quotation.pdf', 50, 'application/pdf')]]);
+        $path = $request->attachments->first()->path;
+        Storage::disk('local')->assertExists($path);
+
+        $this->actingAs($this->schoolHead)->delete(route('requests.destroy', $request))->assertForbidden();
+        $this->actingAs($this->requester)->delete(route('requests.destroy', $request))->assertRedirect(route('requests.index'));
+
+        $this->assertSame(0, SchoolRequest::count());
+        Storage::disk('local')->assertMissing($path);
+    }
+
+    public function test_a_submitted_request_can_be_deleted_until_an_approver_acts(): void
+    {
+        $request = $this->submitRequest();
+
+        $this->actingAs($this->requester)->delete(route('requests.destroy', $request))->assertRedirect(route('requests.index'));
+        $this->assertSame(0, SchoolRequest::count());
+
+        $request = $this->submitRequest();
+        $this->approveAs($this->schoolHead, $request);
+
+        $this->actingAs($this->requester)->delete(route('requests.destroy', $request))->assertForbidden();
+        $this->assertSame(1, SchoolRequest::count());
+    }
+
     public function test_an_approved_request_is_assigned_then_completed_with_evidence(): void
     {
         $this->fakePrivateStorage();

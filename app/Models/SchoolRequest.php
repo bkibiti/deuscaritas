@@ -190,6 +190,24 @@ class SchoolRequest extends Model
             && in_array($this->status, [self::STATUS_DRAFT, self::STATUS_PENDING, self::STATUS_RETURNED], true);
     }
 
+    /**
+     * The requester can delete a request nobody has acted on: a draft, or one submitted whose
+     * approvers have not signed, returned or rejected anything yet.
+     */
+    public function canBeDeletedBy(User $user): bool
+    {
+        if ($this->requester_id !== $user->id) {
+            return false;
+        }
+
+        if ($this->status === self::STATUS_DRAFT) {
+            return true;
+        }
+
+        return $this->status === self::STATUS_PENDING
+            && ! $this->approvals()->whereNotIn('status', [RequestApproval::STATUS_WAITING, RequestApproval::STATUS_PENDING])->exists();
+    }
+
     public function isAwaiting(User $user): bool
     {
         return $this->status === self::STATUS_PENDING && $this->currentApproval?->isActionableBy($user) === true;
