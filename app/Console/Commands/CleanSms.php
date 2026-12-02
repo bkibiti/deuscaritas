@@ -12,8 +12,9 @@ use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Clears the trial data before go-live: every request (with its items, approvals, history and
- * attached files) and every user who is not a Superuser. Schools, departments, items, stores,
- * roles and the approval chain are kept.
+ * attached files) and every user who is not a Superuser. With --stock it also empties the stock
+ * (balances, Stock In documents, issue notes, ledger) and with --suppliers the supplier list.
+ * Schools, departments, items, stores, roles and the approval chain are always kept.
  *
  * It only reports what it would do unless --run is given, and then asks once more.
  */
@@ -22,6 +23,8 @@ class CleanSms extends Command
     protected $signature = 'dcs:clean-sms
         {--run : Really delete. Without this the command only shows what would happen}
         {--keep-issued-stock : Leave issued items deducted from the stores (the default puts them back)}
+        {--stock : Also clear all stock: balances, Stock In documents, issue notes and the ledger}
+        {--suppliers : Also delete every supplier}
         {--reset-numbers : Start request and issue-note numbers again from 1}';
 
     protected $description = 'Remove all requests and every user who is not a Superuser';
@@ -45,7 +48,8 @@ class CleanSms extends Command
         $requestCount = DB::table('requests')->count();
         $attachments = DB::table('request_attachments')->pluck('path');
         $issueDocs = DB::table('inv_stock_documents')->where('type', 'issue')->pluck('id');
-        $restore = ! $this->option('keep-issued-stock');
+        $wipeStock = (bool) $this->option('stock');
+        $restore = ! $wipeStock && ! $this->option('keep-issued-stock');
 
         $this->info('Superusers kept: '.User::whereIn('id', $superIds)->pluck('name')->implode(', '));
         $this->line("Users to delete: {$others->count()}");
@@ -53,8 +57,16 @@ class CleanSms extends Command
             $this->line("  - {$user->name} ({$user->username})");
         }
         $this->line("Requests to delete: {$requestCount} (with items, approvals, history and {$attachments->count()} attached files)");
-        $this->line('Stock issue documents tied to requests: '.$issueDocs->count().($restore ? ' (removed, and the items go back into the stores)' : ' (kept, detached from the requests; stock stays deducted)'));
-        $this->line('Other stock documents made by deleted users are kept and handed to the first Superuser.');
+        if ($wipeStock) {
+            $this->line('Stock to clear: '.DB::table('inv_stock_documents')->count().' documents ('.$issueDocs->count().' issue notes), '
+                .DB::table('inv_stock_ledger')->count().' ledger lines and '.DB::table('inv_stock_balances')->count().' balances');
+        } else {
+            $this->line('Stock issue documents tied to requests: '.$issueDocs->count().($restore ? ' (removed, and the items go back into the stores)' : ' (kept, detached from the requests; stock stays deducted)'));
+            $this->line('Other stock documents made by deleted users are kept and handed to the first Superuser.');
+        }
+        if ($this->option('suppliers')) {
+            $this->line('Suppliers to delete: '.DB::table('inv_suppliers')->count());
+        }
 
         if (! $this->option('run')) {
             $this->warn('Nothing was changed. Back up the database, then run again with --run.');
@@ -68,13 +80,26 @@ class CleanSms extends Command
             return self::SUCCESS;
         }
 
-        DB::transaction(function () use ($others, $keeper, $issueDocs, $restore) {
-            $this->handleIssueDocuments($issueDocs, $keeper, $restore);
+        DB::transaction(function () use ($others, $keeper, $issueDocs, $restore, $wipeStock) {
+            if ($wipeStock) {
+                // Order matters: the ledger and lines point at documents, documents at requests.
+                DB::table('inv_stock_ledger')->delete();
+                DB::table('inv_stock_document_lines')->delete();
+                DB::table('inv_stock_documents')->delete();
+                DB::table('inv_stock_balances')->delete();
+            } else {
+                $this->handleIssueDocuments($issueDocs, $keeper, $restore);
+            }
+
+            if ($this->option('suppliers')) {
+                DB::table('inv_suppliers')->delete();
+            }
 
             DB::table('requests')->delete(); // items, approvals, actions and attachments cascade
 
             $otherIds = $others->pluck('id')->all();
             if ($otherIds !== []) {
+                // Stock that is kept stays on record under a Superuser's name.
                 DB::table('inv_stock_documents')->whereIn('created_by', $otherIds)->update(['created_by' => $keeper]);
                 DB::table('inv_stock_documents')->whereIn('confirmed_by', $otherIds)->update(['confirmed_by' => $keeper]);
                 DB::table('inv_stock_documents')->whereIn('received_by', $otherIds)->update(['received_by' => $keeper]);
@@ -90,7 +115,9 @@ class CleanSms extends Command
 
             if ($this->option('reset-numbers')) {
                 DB::table('request_sequences')->delete();
-                if (DB::table('inv_stock_documents')->where('type', 'issue')->doesntExist()) {
+                if ($wipeStock) {
+                    DB::table('inv_document_sequences')->delete();
+                } elseif (DB::table('inv_stock_documents')->where('type', 'issue')->doesntExist()) {
                     DB::table('inv_document_sequences')->where('prefix', 'SOUT')->delete();
                 }
             }

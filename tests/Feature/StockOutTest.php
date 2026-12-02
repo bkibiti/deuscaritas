@@ -6,6 +6,7 @@ use App\Models\Department;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\StockDocument;
 use App\Models\Inventory\Store;
+use App\Models\Inventory\Supplier;
 use App\Models\Inventory\Unit;
 use App\Models\RequestCategory;
 use App\Models\School;
@@ -409,5 +410,27 @@ class StockOutTest extends TestCase
         $this->artisan('dcs:clean-sms --run')->assertFailed();
 
         $this->assertSame(1, SchoolRequest::count());
+    }
+
+    public function test_the_clean_up_can_also_clear_stock_and_suppliers(): void
+    {
+        $this->issueEverything();
+        $supplier = Supplier::create(['name' => 'Trial supplier', 'is_active' => true]);
+        $creator = User::first();
+        DB::table('inv_stock_documents')->insert([
+            'number' => 'GRN-2026-000001', 'type' => 'receipt', 'store_id' => $this->food->id, 'supplier_id' => $supplier->id,
+            'document_date' => now()->toDateString(), 'status' => 'confirmed', 'created_by' => $creator->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->artisan('dcs:clean-sms --run --stock --suppliers --reset-numbers')->expectsConfirmation('This cannot be undone. Delete the data above?', 'yes')->assertSuccessful();
+
+        $this->assertSame(0, StockDocument::count());
+        $this->assertSame(0, DB::table('inv_stock_ledger')->count() + DB::table('inv_stock_balances')->count() + DB::table('inv_document_sequences')->count());
+        $this->assertSame(0, Supplier::count());
+        $this->assertSame(0, SchoolRequest::count());
+        $this->assertSame(1, User::count());
+        $this->assertTrue(Item::where('name', 'Basmati test rice')->exists());
+        $this->assertTrue(Store::where('code', 'FOOD')->exists());
     }
 }
