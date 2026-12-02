@@ -7,7 +7,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -124,7 +123,7 @@ class CleanSms extends Command
         });
 
         foreach ($attachments as $path) {
-            Storage::disk('local')->delete($path);
+            @unlink(RequestAttachment::absolutePath($path));
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

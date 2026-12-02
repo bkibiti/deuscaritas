@@ -439,7 +439,7 @@ class RequestWorkflowTest extends TestCase
 
     public function test_an_approved_request_is_assigned_then_completed_with_evidence(): void
     {
-        Storage::fake('local');
+        $this->fakePrivateStorage();
 
         $request = $this->submitRequest();
         foreach ([$this->schoolHead, $this->coordinator, $this->manager, $this->director] as $approver) {
@@ -480,7 +480,7 @@ class RequestWorkflowTest extends TestCase
 
     public function test_attachments_are_stored_privately_and_only_viewers_can_download(): void
     {
-        Storage::fake('local');
+        $this->fakePrivateStorage();
 
         $request = $this->submitRequest(['attachments' => [UploadedFile::fake()->create('quotation.pdf', 200, 'application/pdf')]]);
 
@@ -495,7 +495,7 @@ class RequestWorkflowTest extends TestCase
 
     public function test_an_attachment_of_the_wrong_type_or_size_is_refused(): void
     {
-        Storage::fake('local');
+        $this->fakePrivateStorage();
 
         $this->actingAs($this->requester)
             ->post(route('requests.store'), $this->form(['attachments' => [UploadedFile::fake()->create('script.exe', 10)]]))
@@ -510,7 +510,7 @@ class RequestWorkflowTest extends TestCase
 
     public function test_the_requester_can_remove_a_file_from_a_draft_only(): void
     {
-        Storage::fake('local');
+        $this->fakePrivateStorage();
 
         $request = $this->submitRequest(['action' => 'draft', 'attachments' => [UploadedFile::fake()->create('quotation.pdf', 50, 'application/pdf')]]);
         $attachment = $request->attachments->first();

@@ -37,14 +37,29 @@ class RequestAttachment extends Model
     }
 
     /**
-     * Store an uploaded file on the private disk under a random name and return its path.
-     * The name uses the client's extension, so no file-type detection is needed.
+     * Store an uploaded file in the private folder under a random name and return its path
+     * relative to that folder. Plain file operations are used on purpose: Laravel's local
+     * disk needs the PHP fileinfo extension, which not every server has.
      */
     public static function storeUpload(UploadedFile $file, string $directory): string
     {
         $name = Str::random(40).'.'.strtolower($file->getClientOriginalExtension());
 
-        return $file->storeAs($directory, $name, 'local');
+        $file->move(self::absolutePath($directory), $name);
+
+        return $directory.'/'.$name;
+    }
+
+    /** Full path on the server of a stored file (or folder), given its path relative to the private folder. */
+    public static function absolutePath(string $path): string
+    {
+        return rtrim((string) config('filesystems.disks.local.root'), '/\\').DIRECTORY_SEPARATOR.$path;
+    }
+
+    /** Remove the stored file, if it is still there. */
+    public function deleteStoredFile(): void
+    {
+        @unlink(self::absolutePath($this->path));
     }
 
     public function readableSize(): string
